@@ -1,0 +1,1 @@
+add_subdirectory_ifdef(CONFIG_CUSTOM_TEMPERATURE_SENSOR temperature_sensor)

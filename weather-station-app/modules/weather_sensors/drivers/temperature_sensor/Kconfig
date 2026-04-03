@@ -1,0 +1,7 @@
+config CUSTOM_TEMPERATURE_SENSOR
+    bool "Simulated custom temperature sensor"
+    depends on SENSOR
+    depends on BOARD_NATIVE_SIM
+    default y
+    help
+      Enable a simulated temperature sensor driver for native_sim.

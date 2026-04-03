@@ -1,0 +1,9 @@
+name: weather_sensors
+
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .
+
+    

@@ -1,0 +1,5 @@
+/ {
+    temp_sensor0: temperature_sensor0 {
+        compatible = "custom,temperature-sensor";
+    };
+};
