@@ -7,4 +7,11 @@ list(APPEND ZEPHYR_EXTRA_MODULES
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(weather_station)
 
-target_sources(app PRIVATE src/main.c)
+target_include_directories(app PRIVATE 
+	${CMAKE_CURRENT_SOURCE_DIR}/lib/publisher
+)
+
+target_sources(app PRIVATE 
+	src/main.c
+	lib/publisher/publisher.c	
+)
