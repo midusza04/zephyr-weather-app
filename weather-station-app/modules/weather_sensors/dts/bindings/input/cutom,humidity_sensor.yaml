@@ -1,0 +1,6 @@
+description: Simulated custom humidity sensor
+
+compatible: "custom,humidity-sensor"
+
+include: base.yaml
+

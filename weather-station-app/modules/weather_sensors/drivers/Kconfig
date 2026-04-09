@@ -1,1 +1,2 @@
 rsource "temperature_sensor/Kconfig"
+rsource "humidity_sensor/Kconfig"

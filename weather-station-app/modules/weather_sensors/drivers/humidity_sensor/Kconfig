@@ -1,0 +1,7 @@
+config CUSTOM_HUMIDITY_SENSOR
+    bool "Simulated custom humidity sensor"
+    depends on SENSOR
+    depends on BOARD_NATIVE_SIM
+    default y
+    help
+      Enable a simulated humidity sensor driver for native_sim.

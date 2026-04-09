@@ -2,4 +2,8 @@
     temp_sensor0: temperature_sensor0 {
         compatible = "custom,temperature-sensor";
     };
+
+    humidity_sensor0: humidity_sensor0 {
+        compatible = "custom,humidity-sensor";
+    };
 };
