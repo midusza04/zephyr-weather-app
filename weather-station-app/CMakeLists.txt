@@ -9,9 +9,12 @@ project(weather_station)
 
 target_include_directories(app PRIVATE 
 	${CMAKE_CURRENT_SOURCE_DIR}/lib/publisher
+	${CMAKE_CURRENT_SOURCE_DIR}/lib/offline_buffer
 )
 
 target_sources(app PRIVATE 
 	src/main.c
-	lib/publisher/publisher.c	
+	lib/publisher/publisher.c
+	lib/offline_buffer/offline_buffer.c
+	
 )
