@@ -10,6 +10,7 @@ struct humidity_sensor_config {
 };
 
 struct humidity_sensor_data {
+    /* Humidity expressed in milli-percent. */
     uint32_t milli_humidity;
 };
 

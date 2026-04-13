@@ -5,11 +5,13 @@
 
 #define DT_DRV_COMPAT custom_humidity_sensor
 
+/* Runtime data for the simulated humidity sensor. */
 struct humidity_sim_data {
     int32_t hum_milli_pct;
     uint32_t step;
 };
 
+/* Fetch a new humidity sample. */
 static int humidity_sim_sample_fetch(const struct device *dev, enum sensor_channel chan)
 {
     struct humidity_sim_data *data = dev->data;
@@ -24,6 +26,7 @@ static int humidity_sim_sample_fetch(const struct device *dev, enum sensor_chann
     return 0;
 }
 
+/* Convert the last fetched sample into Zephyr's `sensor_value` format. */
 static int humidity_sim_channel_get(const struct device *dev,
                                     enum sensor_channel chan,
                                     struct sensor_value *val)
@@ -39,6 +42,7 @@ static int humidity_sim_channel_get(const struct device *dev,
     return 0;
 }
 
+/* Driver init hook: set an initial humidity value. */
 static int humidity_sim_init(const struct device *dev)
 {
     struct humidity_sim_data *data = dev->data;

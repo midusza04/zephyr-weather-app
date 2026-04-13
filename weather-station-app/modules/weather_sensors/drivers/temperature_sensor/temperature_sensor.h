@@ -10,6 +10,7 @@ struct temperature_sensor_config {
 };
 
 struct temperature_sensor_data {
+    /* Temperature value expressed in milli-degrees Celsius. */
     uint32_t milli_c;
 };
 

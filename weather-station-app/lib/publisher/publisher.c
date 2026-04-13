@@ -7,25 +7,31 @@
 #include <string.h>
 #include <errno.h>
 #include <stdio.h>
+#include <inttypes.h>
 
 #include "publisher.h"
 
+/* MQTT connection parameters. */
 #define MQTT_CLIENTID       "weather-station-native-sim"
 #define MQTT_BROKER_ADDR    "127.0.0.1"
 #define MQTT_BROKER_PORT    1883
 #define MQTT_TOPIC          "weather/station1/data"
 
+/* Buffers used by Zephyr's MQTT client. */
 #define APP_MQTT_BUFFER_SIZE 256
 #define APP_PAYLOAD_BUFFER_SIZE 256
 
+/* Single MQTT client instance for the application. */
 static struct mqtt_client client;
 static struct sockaddr_storage broker;
 static uint8_t rx_buffer[APP_MQTT_BUFFER_SIZE];
 static uint8_t tx_buffer[APP_MQTT_BUFFER_SIZE];
 static struct zsock_pollfd fds[1];
 
+/* Connection state is updated by the MQTT event handler. */
 static bool mqtt_connected;
 
+/* Fill sockaddr_storage based on the configured broker address/port. */
 static int broker_init(void)
 {
     struct sockaddr_in *broker4 = (struct sockaddr_in *)&broker;
@@ -40,6 +46,7 @@ static int broker_init(void)
     return 0;
 }
 
+/* MQTT event callback. */
 static void mqtt_event_handler(struct mqtt_client *const client, const struct mqtt_evt *evt)
 {
     switch (evt->type) {
@@ -70,6 +77,7 @@ static void mqtt_event_handler(struct mqtt_client *const client, const struct mq
     }
 }
 
+/* Initialize MQTT client configuration and internal buffers. */
 int publisher_init(void)
 {
     int rc;
@@ -103,6 +111,7 @@ int publisher_init(void)
     return 0;
 }
 
+/* Connect and drive the MQTT state machine until CONNACK (or timeout). */
 int publisher_connect(void)
 {
     int rc = mqtt_connect(&client);
@@ -135,6 +144,7 @@ int publisher_connect(void)
     return -ETIMEDOUT;
 }
 
+/* Poll the socket, feed incoming packets, and send keepalive pings. */
 int publisher_process(void)
 {
     int rc;
@@ -170,6 +180,7 @@ int publisher_process(void)
     return 0;
 }
 
+/* Publish JSON to the configured topic (QoS 0, no retain). */
 int publisher_publish_json(const char *payload)
 {
     if (!mqtt_connected) {
@@ -190,12 +201,14 @@ int publisher_publish_json(const char *payload)
 
     return mqtt_publish(&client, &param);
 }
-int publisher_publish_sensor_data(const char *device_id, double temperature, double humidity)
+
+/* Convenience wrapper: formats sensor values into JSON and publishes them. */
+int publisher_publish_sensor_data(uint64_t timestamp, const char *device_id, double temperature, double humidity)
 {
     char payload[APP_PAYLOAD_BUFFER_SIZE];
     int rc = snprintf(payload, sizeof(payload),
-                      "{\"device_id\":\"%s\",\"temperature\":%.2f,\"humidity\":%.2f}",
-                      device_id, temperature, humidity);
+                      "{\"timestamp\":%" PRIu64 ",\"device_id\":\"%s\",\"temperature\":%.2f,\"humidity\":%.2f}",
+                      timestamp, device_id, temperature, humidity);
     if (rc < 0) {
         printk("Failed to format JSON payload: %d\n", rc);
         return rc;
@@ -204,11 +217,13 @@ int publisher_publish_sensor_data(const char *device_id, double temperature, dou
     return publisher_publish_json(payload);
 }
 
+/* Simple connection-status accessor (1/0 for convenient if() usage). */
 int publisher_is_connected(void)
 {
     return mqtt_connected ? 1 : 0;
 }
 
+/* Disconnect from broker; does nothing if already disconnected. */
 int publisher_disconnect(void)
 {
     if (!mqtt_connected) {

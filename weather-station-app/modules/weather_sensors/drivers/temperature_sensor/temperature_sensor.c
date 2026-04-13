@@ -7,6 +7,8 @@
 
 LOG_MODULE_REGISTER(custom_temperature_sensor);
 
+
+/* Fetch a new sample.*/
 static int temperature_sensor_sample_fetch(const struct device *dev,
                                            enum sensor_channel chan)
 {
@@ -25,6 +27,7 @@ static int temperature_sensor_sample_fetch(const struct device *dev,
     return 0;
 }
 
+/* Convert the last fetched sample into Zephyr's `sensor_value` format. */
 static int temperature_sensor_channel_get(const struct device *dev,
                                           enum sensor_channel chan,
                                           struct sensor_value *val)
@@ -41,6 +44,7 @@ static int temperature_sensor_channel_get(const struct device *dev,
     return 0;
 }
 
+/* Driver init hook: set an initial temperature value. */
 static int temperature_sensor_init(const struct device *dev)
 {
     struct temperature_sensor_data *data = dev->data;
